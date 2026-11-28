@@ -24,7 +24,7 @@ class SSHConfigAuditTests(unittest.TestCase):
         self.assertEqual(len(errors), 3)
 
     def test_bad_quotes(self):
-        self.assertTrue(any("invalid quoting" in error for error in audit('Host "unterminated'))
+        self.assertTrue(any("invalid quoting" in error for error in audit('Host "unterminated')))
 
     def test_cli_json_and_missing_file(self):
         with tempfile.TemporaryDirectory() as tmp:
