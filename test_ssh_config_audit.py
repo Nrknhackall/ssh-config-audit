@@ -19,6 +19,13 @@ class SSHConfigAuditTests(unittest.TestCase):
         errors = audit("Host box\nPort 70000\nForwardAgent maybe\n")
         self.assertEqual(len(errors), 2)
 
+    def test_directive_specific_choice_values(self):
+        valid = audit("Host box\nIdentitiesOnly yes\nForwardAgent no\nForwardX11 yes\nCompression no\nRequestTTY force\nRequestTTY auto\n")
+        self.assertEqual(valid, [])
+        invalid = audit("IdentitiesOnly ask\nForwardAgent auto\nForwardX11 ask\nCompression force\nRequestTTY ask\n")
+        self.assertEqual(len(invalid), 5)
+        self.assertTrue(all("requires one valid value" in finding for finding in invalid))
+
     def test_missing_values_and_unknown_directive(self):
         errors = audit("Host\nInclude\nSurprise yes\n")
         self.assertEqual(len(errors), 3)

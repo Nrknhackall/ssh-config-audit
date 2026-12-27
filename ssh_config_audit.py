@@ -7,7 +7,13 @@ import shlex
 import sys
 from pathlib import Path
 
-BOOL_KEYS = {"identitiesonly", "forwardagent", "forwardx11", "compression", "requesttty"}
+VALUE_CHOICES = {
+    "identitiesonly": {"yes", "no"},
+    "forwardagent": {"yes", "no"},
+    "forwardx11": {"yes", "no"},
+    "compression": {"yes", "no"},
+    "requesttty": {"no", "yes", "force", "auto"},
+}
 ONE_VALUE = {"hostname", "user", "port", "identityfile", "proxyjump", "proxycommand", "serveraliveinterval", "serveralivecountmax", "connecttimeout", "canonicalizehostname"}
 
 
@@ -38,9 +44,9 @@ def audit(text: str) -> list[str]:
         elif key == "match":
             if not values:
                 findings.append(f"line {line_no}: Match requires criteria")
-        elif key in BOOL_KEYS:
-            if len(values) != 1 or values[0].lower() not in {"yes", "no", "ask", "auto"}:
-                findings.append(f"line {line_no}: {fields[0]} requires one valid boolean value")
+        elif key in VALUE_CHOICES:
+            if len(values) != 1 or values[0].lower() not in VALUE_CHOICES[key]:
+                findings.append(f"line {line_no}: {fields[0]} requires one valid value")
         elif key in ONE_VALUE:
             if len(values) != 1:
                 findings.append(f"line {line_no}: {fields[0]} requires exactly one value")
